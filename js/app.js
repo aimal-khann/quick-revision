@@ -61,9 +61,17 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#0b1120" : "#4f46e5");
+    }
     const btn = document.getElementById("theme-toggle-btn");
     if (btn) {
-      btn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+      const isDark = theme === "dark";
+      const icon = isDark
+        ? '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      btn.innerHTML = `${icon}<span class="theme-btn-label">${isDark ? "Light mode" : "Dark mode"}</span>`;
     }
   }
 
@@ -116,17 +124,27 @@
   }
 
   function renderHome() {
+    let totalChapters = 0;
+    let totalRevised = 0;
+
     const cards = DATA.sections
-      .map((sec) => {
+      .map((sec, idx) => {
         const isReady = sec.status === "ready";
         const secChapters = DATA.chapters[sec.id] || [];
         const doneCount = secChapters.filter((c) => state.revised[c.id]).length;
-        const badgeClass = isReady ? "status-ready" : "status-planned";
+        if (isReady) {
+          totalChapters += secChapters.length;
+          totalRevised += doneCount;
+        }
+        const pct = secChapters.length ? Math.round((doneCount / secChapters.length) * 100) : 0;
+        const isComplete = isReady && secChapters.length > 0 && doneCount === secChapters.length;
+        const badgeClass = isComplete ? "status-done" : isReady ? "status-ready" : "status-planned";
         const badgeText = isReady ? `${doneCount}/${secChapters.length} revised` : "Planned";
         return `
           <button
             type="button"
-            class="card card-interactive ${isReady ? "" : "card-locked"}"
+            class="card card-interactive animate-in ${isReady ? "" : "card-locked"}"
+            style="--stagger:${Math.min(idx, 6)}"
             ${isReady ? `data-open-section="${sec.id}"` : "disabled"}
           >
             <div>
@@ -134,25 +152,43 @@
                 <span class="num-badge">${escapeHtml(sec.number)}</span>
                 <span class="status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
               </div>
-              <h2 style="margin-top:0.75rem">${escapeHtml(sec.title)}</h2>
+              <h2 class="card-title">${escapeHtml(sec.title)}</h2>
               <p>${escapeHtml(sec.subtitle)}</p>
             </div>
-            <div class="card-meta">
-              <span>${escapeHtml(sec.note)}</span>
-              <span>${isReady ? "Open chapters &rarr;" : "Coming next"}</span>
+            <div class="card-bottom">
+              ${
+                isReady
+                  ? `<div class="mini-progress-track" aria-hidden="true"><div class="mini-progress-fill" style="width:${pct}%"></div></div>`
+                  : ""
+              }
+              <div class="card-meta">
+                <span>${escapeHtml(sec.note)}</span>
+                <span class="card-cta">${isReady ? 'Open chapters <span class="card-arrow">&rarr;</span>' : "Coming next"}</span>
+              </div>
             </div>
           </button>
         `;
       })
       .join("");
 
+    const overallPct = totalChapters ? Math.round((totalRevised / totalChapters) * 100) : 0;
+
     return `
-      <section class="hero">
+      <section class="hero animate-in" style="--stagger:0">
         <span class="eyebrow">Exam 2 Revision · 6 Sections</span>
         <h1>Choose a Section to Revise</h1>
         <p>
           Each section breaks chapters into two phases: a short plain-language summary first, then the key concepts, rules, tables, and MCQ traps you need for the exam.
         </p>
+        <div class="hero-progress-card">
+          <div class="hero-progress-head">
+            <span class="hero-progress-label">Overall Study Progress</span>
+            <span class="hero-progress-stats">${totalRevised} of ${totalChapters} chapters · <strong>${overallPct}%</strong></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${overallPct}%"></div>
+          </div>
+        </div>
       </section>
       <section class="grid-sections">
         ${cards}
@@ -174,12 +210,12 @@
     const chapters = DATA.chapters[sec.id] || [];
 
     const chapterCards = chapters
-      .map((ch) => {
+      .map((ch, idx) => {
         const isDone = !!state.revised[ch.id];
         const qCount = (ch.mcqs || []).length;
         const trapCount = (ch.phase2.traps || []).length;
         return `
-          <button type="button" class="card card-interactive chapter-row-card" data-open-chapter="${ch.id}">
+          <button type="button" class="card card-interactive chapter-row-card animate-in" style="--stagger:${Math.min(idx + 1, 7)}" data-open-chapter="${ch.id}">
             <div class="chapter-row-main">
               <div class="chapter-row-meta-top">
                 <span class="num-badge">Chapter ${ch.number}</span>
@@ -211,8 +247,8 @@
         <button type="button" class="btn" id="back-home-btn">&larr; All 6 Sections</button>
       </div>
 
-      <section class="hero">
-        <span class="eyebrow">${escapeHtml(sec.number)} · ${chapters.length} Chapters</span>
+      <section class="hero animate-in" style="--stagger:0">
+        <span class="eyebrow">${escapeHtml(sec.number)} · ${chapters.length} Chapter${chapters.length === 1 ? "" : "s"}</span>
         <h1>${escapeHtml(sec.title)}</h1>
         <p>${escapeHtml(sec.subtitle)}</p>
       </section>
@@ -220,7 +256,7 @@
       ${
         overview
           ? `
-        <details class="overview-banner">
+        <details class="overview-banner animate-in" style="--stagger:1">
           <summary>${escapeHtml(overview.title)}</summary>
           <div class="overview-banner-body">
             <p>${renderRich(overview.summary)}</p>
@@ -233,14 +269,19 @@
           : ""
       }
 
-      <div class="search-box">
-        <input
-          id="section-search-input"
-          class="search-input"
-          type="search"
-          placeholder="Search any concept, term, limit, or trap in ${escapeHtml(sec.title)}..."
-          value="${escapeHtml(state.searchQuery)}"
-        />
+      <div class="search-box animate-in" style="--stagger:1">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="section-search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search any concept, term, limit, or trap in ${escapeHtml(sec.title)}..."
+            value="${escapeHtml(state.searchQuery)}"
+          />
+        </div>
         <div id="search-results-container">
           ${renderSearchResults(chapters, state.searchQuery)}
         </div>
@@ -392,7 +433,7 @@
         <button type="button" class="btn" id="back-section-btn">&larr; All ${chapters.length} Chapter${chapters.length === 1 ? "" : "s"}</button>
       </div>
 
-      <section class="chapter-header">
+      <section class="chapter-header animate-in" style="--stagger:0">
         <div class="chapter-header-top">
           <div>
             <span class="eyebrow">Chapter ${ch.number} · ${escapeHtml(ch.sourceRange)}</span>
@@ -400,21 +441,25 @@
             <p class="chapter-sub">${renderRich(ch.hook)}</p>
           </div>
           <button type="button" id="toggle-revised-btn" class="btn ${isDone ? "btn-success" : ""}">
-            ${isDone ? "Marked Revised" : "Mark as Revised"}
+            ${
+              isDone
+                ? '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Marked Revised'
+                : "Mark as Revised"
+            }
           </button>
         </div>
 
         <div class="phase-tabs" role="tablist">
-          <button type="button" class="phase-tab ${state.phase === "phase1" ? "active" : ""}" data-phase="phase1">
+          <button type="button" role="tab" aria-selected="${state.phase === "phase1"}" class="phase-tab ${state.phase === "phase1" ? "active" : ""}" data-phase="phase1">
             Phase 1: Simple Summary
           </button>
-          <button type="button" class="phase-tab ${state.phase === "phase2" ? "active" : ""}" data-phase="phase2">
+          <button type="button" role="tab" aria-selected="${state.phase === "phase2"}" class="phase-tab ${state.phase === "phase2" ? "active" : ""}" data-phase="phase2">
             Phase 2: Exam Concepts
           </button>
-          <button type="button" class="phase-tab ${state.phase === "quiz" ? "active" : ""}" data-phase="quiz">
+          <button type="button" role="tab" aria-selected="${state.phase === "quiz"}" class="phase-tab ${state.phase === "quiz" ? "active" : ""}" data-phase="quiz">
             Quick MCQ Check (${(ch.mcqs || []).length})
           </button>
-          <button type="button" class="phase-tab ${state.phase === "all" ? "active" : ""}" data-phase="all">
+          <button type="button" role="tab" aria-selected="${state.phase === "all"}" class="phase-tab ${state.phase === "all" ? "active" : ""}" data-phase="all">
             Full Page View
           </button>
         </div>
@@ -623,13 +668,17 @@
     const chAnswers = state.quizAnswers[ch.id] || {};
     const answeredCount = Object.keys(chAnswers).length;
     const correctCount = mcqs.filter((q, i) => chAnswers[i] === q.answer).length;
+    const scorePct = mcqs.length ? Math.round((correctCount / mcqs.length) * 100) : 0;
 
     return `
-      <div class="phase-banner">
+      <div class="phase-banner quiz-banner">
         <div class="quiz-header" style="width:100%;">
-          <div>
+          <div style="flex:1;min-width:0;">
             <div class="phase-banner-title">Quick MCQ Self-Check · Chapter ${ch.number}</div>
             <div class="phase-banner-sub">Score: ${correctCount} / ${mcqs.length} correct (${answeredCount} answered)</div>
+            <div class="mini-progress-track quiz-progress-track" aria-hidden="true">
+              <div class="mini-progress-fill" style="width:${scorePct}%"></div>
+            </div>
           </div>
           <button type="button" class="btn" id="reset-quiz-btn">Reset Chapter Quiz</button>
         </div>
@@ -659,8 +708,8 @@
                       data-opt-index="${oi}"
                       ${isAnswered ? "disabled" : ""}
                     >
-                      <span class="quiz-opt-key">${letter}.</span>
-                      <span>${renderRich(opt)}</span>
+                      <span class="quiz-opt-key">${letter}</span>
+                      <span class="quiz-opt-text">${renderRich(opt)}</span>
                     </button>
                   `;
                 })
@@ -668,7 +717,7 @@
             </div>
             ${
               isAnswered
-                ? `<div class="quiz-explain"><strong>${picked === q.answer ? "Correct." : "Not quite."}</strong> ${renderRich(q.explanation)}</div>`
+                ? `<div class="quiz-explain"><strong>${picked === q.answer ? "Correct!" : "Not quite."}</strong> ${renderRich(q.explanation)}</div>`
                 : ""
             }
           </div>
