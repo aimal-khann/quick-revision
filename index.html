@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Exam 2 Revision Guide — AI Agent Factory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button id="brand-home-btn" class="brand" type="button" aria-label="Go to Home">
+          <span class="brand-mark">E2</span>
+          <span class="brand-text">
+            <span class="brand-title">Exam 2 Revision</span>
+            <span class="brand-sub">AI Agent Factory · Quick MCQ Guide</span>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <div id="global-progress-pill" class="progress-pill" title="Chapters marked revised in Section 1">
+            <span class="progress-dot"></span>
+            <span id="global-progress-text">0 / 5 revised</span>
+          </div>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle light/dark theme">
+            Dark mode
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-root" class="main-content" aria-live="polite"></main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>All 6 Sections active · Quick MCQ Exam Revision</span>
+        <span id="footer-status">Local progress saved in browser</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Data registry (works over file:// and http:// without CORS issues) -->
+  <script>
+    window.EXAM_GUIDE_DATA = {
+      sections: [],
+      sectionOverviews: {},
+      chapters: {}
+    };
+  </script>
+  <script src="js/data/sections.js"></script>
+  <script src="js/data/section-01/ch01-new-way-of-working.js"></script>
+  <script src="js/data/section-01/ch02-tour-of-the-apps.js"></script>
+  <script src="js/data/section-01/ch03-behind-the-screen.js"></script>
+  <script src="js/data/section-01/ch04-build-something.js"></script>
+  <script src="js/data/section-01/ch05-architecture.js"></script>
+  <script src="js/data/section-02/ch01-five-horizons.js"></script>
+  <script src="js/data/section-03/ch01-preface.js"></script>
+  <script src="js/data/section-04/ch01-what-ai-actually-is.js"></script>
+  <script src="js/data/section-04/ch02-markdown.js"></script>
+  <script src="js/data/section-04/ch03-ai-fluency.js"></script>
+  <script src="js/data/section-04/ch04-critical-thinking.js"></script>
+  <script src="js/data/section-05/ch01-from-chatbots-to-ai-workers.js"></script>
+  <script src="js/data/section-05/ch02-what-is-an-ai-worker.js"></script>
+  <script src="js/data/section-05/ch03-10-80-10-operating-rhythm.js"></script>
+  <script src="js/data/section-05/ch04-architecture-in-one-picture.js"></script>
+  <script src="js/data/section-06/ch01-the-four-part-brief.js"></script>
+  <script src="js/data/section-06/ch02-the-review-contract.js"></script>
+  <script src="js/data/section-06/ch03-the-authority-envelope.js"></script>
+  <script src="js/data/section-06/ch04-context-memory-knowledge-and-state.js"></script>
+  <script src="js/data/section-06/ch05-work-that-runs-without-you.js"></script>
+  <script src="js/data/section-06/ch06-governance-and-responsible-use.js"></script>
+  <script src="js/data/section-06/ch07-when-the-worker-goes-wrong.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
